@@ -17,7 +17,9 @@ module.exports = async function downloadValidationArtifact({
   );
 
   if (!validationArtifact) {
-    core.setFailed("No validation artifacts found");
+    if (context.payload.workflow_run.conclusion !== "success") {
+      core.setFailed("No validation artifacts found");
+    }
     return;
   }
 
@@ -31,4 +33,5 @@ module.exports = async function downloadValidationArtifact({
   const buffer = Buffer.from(download.data);
 
   writeFileSync("validation-results.zip", buffer);
+  core.setOutput("found", true);
 };
