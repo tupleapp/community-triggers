@@ -8,6 +8,7 @@ jobs:
   pull-request-commenter:
     name: Commenter
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.actor.login != 'dependabot[bot]'
     permissions:
       actions: read
       contents: read
