@@ -8,6 +8,7 @@ jobs:
   pull-request-commenter:
     name: Commenter
     runs-on: ubuntu-latest
+    if: github.event.workflow_run.actor.login != 'dependabot[bot]'
     permissions:
       actions: read
       contents: read
@@ -23,6 +24,7 @@ jobs:
           run_install: |
             cwd: util
       - uses: actions/github-script@v9
+        id: download
         with:
           script: |
             const download = require("./util/pull-request-validation-downloader.js");
@@ -33,7 +35,9 @@ jobs:
               runID: ${{github.event.workflow_run.id}}
             });
       - run: unzip validation-results.zip
+        if: steps.download.outputs.found == 'true'
       - uses: actions/github-script@v9
+        if: steps.download.outputs.found == 'true'
         with:
           script: |
             const comment = require("./util/pull-request-commenter.js");
